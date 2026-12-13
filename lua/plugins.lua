@@ -19,10 +19,18 @@
 --
 --   After first install:
 --     1. Run `:Mason` to verify all tools installed successfully
---     2. Build telescope-fzf-native: find the plugin dir and run `make`
---        (usually in stdpath("data")/site/pack/*/opt/telescope-fzf-native.nvim/)
+--     2. telescope-fzf-native builds itself via the PackChanged hook below
 --     3. Treesitter parsers compile automatically; ensure a C compiler is available
 -- ============================================================================
+
+-- Build telescope-fzf-native on install/update (registered before vim.pack.add
+-- so it also fires on first install)
+vim.api.nvim_create_autocmd('PackChanged', {
+  callback = function(ev)
+    if ev.data.kind == 'delete' or ev.data.spec.name ~= 'telescope-fzf-native.nvim' then return end
+    vim.system({ 'make' }, { cwd = ev.data.path }):wait()
+  end,
+})
 
 vim.pack.add({
   -- Colorscheme
@@ -50,7 +58,7 @@ vim.pack.add({
   { src = "https://github.com/nvim-telescope/telescope.nvim" },
   { src = "https://github.com/nvim-lua/plenary.nvim" },
   { src = "https://github.com/nvim-telescope/telescope-ui-select.nvim" },
-  { src = "https://github.com/nvim-telescope/telescope-fzf-native.nvim" }, -- requires: make, gcc/cc (run `make` in plugin dir after install)
+  { src = "https://github.com/nvim-telescope/telescope-fzf-native.nvim" }, -- requires: make, gcc/cc (built by the PackChanged hook above)
 
   -- Completion                                                      -- requires: rust toolchain (optional, for fast fuzzy — falls back to Lua)
   { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("^1") },
@@ -80,7 +88,6 @@ vim.pack.add({
   -- Editing
   { src = "https://github.com/windwp/nvim-autopairs" },
   { src = "https://github.com/tpope/vim-sleuth" },
-  { src = "https://github.com/jake-stewart/multicursor.nvim" },
 
   -- Formatting & Linting
   -- Formatters used: stylua (Lua), prettier (JS/TS), gofmt+goimports (Go), dart format (Dart)
@@ -268,7 +275,7 @@ require('blink.cmp').setup({
 -- Treesitter
 ----------------------------------------------------------------------
 require('nvim-treesitter').install({
-  'bash', 'c', 'diff', 'html', 'lua', 'luadoc',
+  'bash', 'c', 'html', 'lua', 'luadoc',
   'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc',
   'javascript', 'typescript', 'tsx', 'css', 'json', 'scss',
   'yaml', 'toml', 'gitcommit',
@@ -449,41 +456,6 @@ require('oil').setup({
 ----------------------------------------------------------------------
 require('nvim-autopairs').setup({})
 
-local mc = require('multicursor-nvim')
-mc.setup()
-
--- oil.nvim's multicursor integration may fire a cursor-constraint callback
--- after the oil buffer is destroyed, causing "Index out of bounds" inside
--- mc.action. Wrap mc.action so that specific error is silently swallowed.
-local _orig_action = mc.action
-mc.action = function(fn)
-  return _orig_action(function(ctx)
-    local ok, err = pcall(fn, ctx)
-    if not ok and type(err) == 'string' and err:match('Index out of bounds') then
-      return
-    elseif not ok then
-      error(err, 0)
-    end
-  end)
-end
-vim.keymap.set('n', '<c-leftmouse>', mc.handleMouse)
-vim.keymap.set('n', '<c-leftdrag>', mc.handleMouseDrag)
-vim.keymap.set('n', '<c-leftrelease>', mc.handleMouseRelease)
-mc.addKeymapLayer(function(layerSet)
-  layerSet('n', '<esc>', function()
-    if not mc.cursorsEnabled() then
-      mc.enableCursors()
-    else
-      mc.clearCursors()
-    end
-  end)
-end)
-vim.api.nvim_set_hl(0, 'MultiCursorCursor', { reverse = true })
-vim.api.nvim_set_hl(0, 'MultiCursorVisual', { link = 'Visual' })
-vim.api.nvim_set_hl(0, 'MultiCursorSign', { link = 'SignColumn' })
-vim.api.nvim_set_hl(0, 'MultiCursorDisabledCursor', { reverse = true })
-vim.api.nvim_set_hl(0, 'MultiCursorDisabledVisual', { link = 'Visual' })
-vim.api.nvim_set_hl(0, 'MultiCursorDisabledSign', { link = 'SignColumn' })
 
 ----------------------------------------------------------------------
 -- Formatting & Linting

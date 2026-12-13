@@ -2,11 +2,11 @@ local autocmd = vim.api.nvim_create_autocmd
 local augroup = vim.api.nvim_create_augroup
 
 -- Highlight when yanking text
-autocmd('TextYankPost', {
-  desc = 'Highlight when yanking (copying) text',
+autocmd({ 'TextYankPost', 'TextPutPost' }, {
+  desc = 'Highlight yanked and put text',
   group = augroup('highlight-yank', { clear = true }),
   callback = function()
-    vim.hl.on_yank()
+    vim.hl.hl_op()
   end,
 })
 

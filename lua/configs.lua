@@ -44,7 +44,8 @@ opt.splitbelow = true
 -- Undo / swap
 opt.swapfile = false
 opt.undofile = true
-opt.undodir = os.getenv('HOME') .. '/.vim/undodir'
+opt.undodir = '~/.vim/undodir'
+opt.autoread = true
 
 -- Completion
 opt.completeopt = { 'menuone', 'popup', 'noinsert' }
@@ -53,6 +54,9 @@ opt.completeopt = { 'menuone', 'popup', 'noinsert' }
 opt.updatetime = 250
 opt.timeoutlen = 300
 opt.scrolloff = 10
+opt.scrolloffpad = 1
+opt.shortmess:append('u')
+opt.previewpopup = 'height:12,width:80,border:rounded'
 
 -- Session options (for auto-session)
 vim.o.sessionoptions = 'blank,buffers,curdir,folds,help,tabpages,winsize,winpos,localoptions'

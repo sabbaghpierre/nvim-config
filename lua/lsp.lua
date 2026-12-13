@@ -57,7 +57,8 @@ vim.api.nvim_create_autocmd('LspAttach', {
     local builtin = require('telescope.builtin')
 
     map('gd', builtin.lsp_definitions, '[G]oto [D]efinition')
-    map('gr', builtin.lsp_references, '[G]oto [R]eferences')
+    -- nowait: 'gr' is a prefix of the builtin gra/gri/grn/grr/grt/grx defaults
+    vim.keymap.set('n', 'gr', builtin.lsp_references, { buffer = event.buf, nowait = true, desc = 'LSP: [G]oto [R]eferences' })
     map('gI', builtin.lsp_implementations, '[G]oto [I]mplementation')
     map('<leader>D', builtin.lsp_type_definitions, 'Type [D]efinition')
     map('<leader>dS', builtin.lsp_document_symbols, '[D]ocument [S]ymbols')

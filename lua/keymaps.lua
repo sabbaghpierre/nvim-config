@@ -3,7 +3,10 @@ local keymap = vim.keymap.set
 ----------------------------------------------------------------------
 -- General
 ----------------------------------------------------------------------
-keymap('n', '<Esc>', '<cmd>nohlsearch<CR>', { desc = 'Clear search highlight' })
+keymap('n', '<Esc>', function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
+end, { desc = 'Clear search highlight and multicursors' })
 keymap('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
 keymap('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
@@ -210,14 +213,16 @@ keymap('n', '<leader>lS', '<cmd>LivePreview close<cr>', { desc = 'Live Preview S
 ----------------------------------------------------------------------
 keymap('n', '<leader>ps', '<cmd>lua vim.pack.update()<CR>', { desc = '[P]ack update plugin[s]' })
 keymap('n', '<leader>pu', function()
-  local names = {}
-  for _, plug in ipairs(vim.pack.get()) do
-    if plug.active then names[#names + 1] = plug.spec.name end
-  end
-  table.sort(names)
-  vim.ui.select(names, { prompt = 'Update plugin:' }, function(choice)
+  local plugs = vim.tbl_filter(function(p) return p.active end, vim.pack.get(nil, { offline = false }))
+  table.sort(plugs, function(a, b) return a.spec.name < b.spec.name end)
+  vim.ui.select(plugs, {
+    prompt = 'Update plugin:',
+    format_item = function(p)
+      return (p.rev_to and p.rev_to ~= p.rev) and (p.spec.name .. '  [update available]') or p.spec.name
+    end,
+  }, function(choice)
     if not choice then return end
-    vim.pack.update({ choice })
+    vim.pack.update({ choice.spec.name })
   end)
 end, { desc = '[P]ack [U]pdate one plugin' })
 keymap('n', '<leader>ph', '<cmd>checkhealth vim.pack<CR>', { desc = '[P]ack [H]ealth' })

@@ -1,6 +1,6 @@
 # nvim-config
 
-Personal Neovim configuration. Built on Neovim 0.12 native package management
+Personal Neovim configuration. Built on Neovim 0.13 native package management
 (`vim.pack`), no plugin manager required — plugins install and update themselves
 on first launch.
 
@@ -11,7 +11,7 @@ automatically by Mason or compiled on demand.
 
 ### Required
 
-- [Neovim](https://github.com/neovim/neovim) >= 0.12
+- [Neovim](https://github.com/neovim/neovim) >= 0.13
 - `git`
 - C compiler (`cc` / `gcc`)
 - `make`
@@ -45,21 +45,15 @@ nvim
    `eslint_d`. `gopls` and `goimports` install on your first Go file.
 3. **Treesitter parsers compile automatically** (needs a C compiler). If
    parsing fails, run `:TSInstall <lang>` for the affected language.
-4. **telescope-fzf-native** is built once (needs `make`). If live grep
-   filtering seems slow, rebuild it:
-
-   ```sh
-    make -C "$(nvim --headless -c 'echo stdpath("data")' -c 'qa' 2>/dev/null)" \
-      site/pack/*/opt/telescope-fzf-native.nvim
-   ```
-
-   (Or just let it build on first use — it's invoked with `pcall`.)
+4. **telescope-fzf-native** builds automatically (needs `make`) on install and
+   update via a `PackChanged` hook in `lua/plugins.lua`.
 
 ## Updating
 
 | Keys | Action |
 |------|--------|
 | `<leader>ps` | Update plugins (`vim.pack.update()`) |
+| `<leader>pu` | Update one plugin (picker, marks pending updates) |
 | `<leader>ph` | Plugin health (`:checkhealth vim.pack`) |
 | `<leader>pa` | Add a plugin (prompts for src, persists to `plugins.lua`) |
 | `<leader>pd` | Fully remove a configured plugin (config line, disk, restart) |
