@@ -545,7 +545,9 @@ require('render-markdown').setup({ enabled = true })
 ----------------------------------------------------------------------
 require('flutter-tools').setup({
   fvm = false,
-  dev_log = { open_cmd = 'botright 15split' },
+  dev_log = { open_cmd = 'botright 15split', win_opts = { winfixheight = true } },
+  -- skip the slow wireless device scan
+  devices = { args = { '--device-connection', 'attached' } },
   lsp = {
     settings = {
       lineLength = 125,

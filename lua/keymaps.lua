@@ -190,16 +190,7 @@ local function flutter_cmd(cmd)
     end
   end
 end
-keymap('n', '<leader>Fr', flutter_cmd('FlutterRun'), { desc = '[F]lutter [R]un' })
-keymap('n', '<leader>Fq', flutter_cmd('FlutterQuit'), { desc = '[F]lutter [Q]uit' })
-keymap('n', '<leader>Fd', flutter_cmd('FlutterDevices'), { desc = '[F]lutter [D]evices' })
-keymap('n', '<leader>Fe', flutter_cmd('FlutterEmulators'), { desc = '[F]lutter [E]mulators' })
-keymap('n', '<leader>Fl', flutter_cmd('FlutterReload'), { desc = '[F]lutter Re[l]oad' })
-keymap('n', '<leader>FR', flutter_cmd('FlutterRestart'), { desc = '[F]lutter [R]estart (hot)' })
-keymap('n', '<leader>Ft', flutter_cmd('FlutterLogToggle'), { desc = '[F]lutter Log [T]oggle' })
-keymap('n', '<leader>Fo', flutter_cmd('FlutterOutlineToggle'), { desc = '[F]lutter [O]utline Toggle' })
-keymap('n', '<leader>Fv', flutter_cmd('FlutterDevTools'), { desc = '[F]lutter De[v]Tools' })
-keymap('n', '<leader>Fp', flutter_cmd('FlutterPubGet'), { desc = '[F]lutter [P]ub Get' })
+keymap('n', '<leader>FC', flutter_cmd('FlutterCommands'), { desc = '[F]lutter [C]ommands picker' })
 
 -- Pick a folder under lib/, then create the bloc/cubit there
 local function create_in_folder(kind)
