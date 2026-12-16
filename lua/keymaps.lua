@@ -201,6 +201,36 @@ keymap('n', '<leader>Fo', flutter_cmd('FlutterOutlineToggle'), { desc = '[F]lutt
 keymap('n', '<leader>Fv', flutter_cmd('FlutterDevTools'), { desc = '[F]lutter De[v]Tools' })
 keymap('n', '<leader>Fp', flutter_cmd('FlutterPubGet'), { desc = '[F]lutter [P]ub Get' })
 
+-- Pick a folder under lib/, then create the bloc/cubit there
+local function create_in_folder(kind)
+  return function()
+    local root = vim.fs.root(0, 'pubspec.yaml') or vim.fs.root(vim.fn.getcwd(), 'pubspec.yaml')
+    if not root then
+      vim.notify('No pubspec.yaml found — open a file in a Flutter project first', vim.log.levels.WARN)
+      return
+    end
+    local lib = vim.fs.joinpath(root, 'lib')
+    builtin.find_files({
+      prompt_title = 'Create ' .. kind .. ' in folder',
+      cwd = lib,
+      find_command = { 'fd', '--type', 'd' },
+      attach_mappings = function(prompt_bufnr)
+        local actions = require('telescope.actions')
+        actions.select_default:replace(function()
+          local entry = require('telescope.actions.state').get_selected_entry()
+          actions.close(prompt_bufnr)
+          if entry then
+            require('flutter-bloc')['create_' .. kind]({ dir = vim.fs.joinpath(lib, entry.value) })
+          end
+        end)
+        return true
+      end,
+    })
+  end
+end
+keymap('n', '<leader>Fb', create_in_folder('bloc'), { desc = '[F]lutter create [B]loc in folder' })
+keymap('n', '<leader>Fc', create_in_folder('cubit'), { desc = '[F]lutter create [C]ubit in folder' })
+
 ----------------------------------------------------------------------
 -- LivePreview
 ----------------------------------------------------------------------

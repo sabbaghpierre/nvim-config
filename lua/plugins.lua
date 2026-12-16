@@ -109,7 +109,6 @@ vim.pack.add({
   -- Flutter/Dart (setup deferred until a Dart file is opened)       -- requires: flutter SDK
   { src = "https://github.com/nvim-flutter/flutter-tools.nvim" },
   { src = "https://github.com/wa11breaker/flutter-bloc.nvim" },
-  { src = "https://github.com/nvimtools/none-ls.nvim" },
 
   -- Markdown rendering (in-buffer, on by default)
   { src = "https://github.com/MeanderingProgrammer/render-markdown.nvim" },
@@ -400,10 +399,9 @@ require('gitsigns').setup({
     map('v', '<leader>hr', function()
       gitsigns.reset_hunk({ vim.fn.line('.'), vim.fn.line('v') })
     end, { desc = 'git [r]eset hunk' })
-    map('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'git [s]tage hunk' })
+    map('n', '<leader>hs', gitsigns.stage_hunk, { desc = 'git [s]tage/unstage hunk' })
     map('n', '<leader>hr', gitsigns.reset_hunk, { desc = 'git [r]eset hunk' })
     map('n', '<leader>hS', gitsigns.stage_buffer, { desc = 'git [S]tage buffer' })
-    map('n', '<leader>hu', gitsigns.undo_stage_hunk, { desc = 'git [u]ndo stage hunk' })
     map('n', '<leader>hR', gitsigns.reset_buffer, { desc = 'git [R]eset buffer' })
     map('n', '<leader>hp', gitsigns.preview_hunk, { desc = 'git [p]review hunk' })
     map('n', '<leader>hb', function() gitsigns.blame_line({ full = true }) end, { desc = 'git [b]lame line' })
@@ -559,9 +557,11 @@ require('flutter-tools').setup({
 })
 
 require('flutter-bloc').setup({
-  bloc_type = 'default',
+  bloc_type = 'auto',
   use_sealed_classes = false,
   enable_code_actions = true,
+  create_directory = false,
+  lint = { enabled = false },
 })
 
 -- The flutter-tools ftplugin/dart/init.lua doesn't fire under vim.pack,
