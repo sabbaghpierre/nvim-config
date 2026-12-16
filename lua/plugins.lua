@@ -423,6 +423,7 @@ require('oil-git').setup({
   show_file_highlights = true,
   show_directory_highlights = false,
   show_ignored_files = true,
+  show_branch = true,
 })
 
 require('oil').setup({
@@ -523,7 +524,7 @@ require('auto-session').setup({
 -- Terminal
 ----------------------------------------------------------------------
 require('betterTerm').setup({
-  position = 'bot',
+  display = 'float',
   size = 20,
 })
 

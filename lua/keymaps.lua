@@ -108,7 +108,7 @@ end, { desc = '[F]ile [B]uffers (Telescope)' })
 ----------------------------------------------------------------------
 keymap({ 'n', 't' }, '<leader>tt', function()
   require('betterTerm').open()
-end, { desc = 'Open BetterTerm' })
+end, { desc = 'Toggle BetterTerm (<C-t> new tab, <C-d> close tab)' })
 
 ----------------------------------------------------------------------
 -- Formatting
